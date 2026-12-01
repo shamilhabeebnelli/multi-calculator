@@ -2,72 +2,87 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f1211">
+<meta name="color-scheme" content="dark">
 <title>Multi Calculator - EMI, currency, split, age, units, AC</title>
 <meta name="description" content="Free tools: EMI calculator with amortization, live INR currency converter, bill splitter, age calculator, unit converter.">
-<link rel="icon" type="image/svg+xml" href="logo.svg?v=2">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="icon" type="image/svg+xml" href="logo.svg?v=3">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <header class="nt-top">
   <div class="nt-topin">
-    <img class="nt-logo" src="logo.svg?v=2" alt="Multi Calculator logo">
+    <img class="nt-logo" src="logo.svg?v=3" width="48" height="48" alt="Multi Calculator logo">
     <div>
       <h1 class="nt-title">Multi Calculator</h1>
-      <p class="nt-sub">Calculators and converters that just work — free, no signup</p>
+      <p class="nt-sub">EMI quotes and everyday converters. Free, no signup.</p>
     </div>
   </div>
 </header>
 
-<nav class="nt-nav" id="nt-nav">
-  <button class="nt-tab nt-active" data-nttool="emi">EMI</button>
-  <button class="nt-tab" data-nttool="cur">Currency</button>
-  <button class="nt-tab" data-nttool="split">Bill split</button>
-  <button class="nt-tab" data-nttool="age">Age</button>
-  <button class="nt-tab" data-nttool="unit">Units</button>
-  <button class="nt-tab" data-nttool="ac">AC size</button>
+<nav class="nt-nav" id="nt-nav" role="tablist" aria-label="Tools">
+  <button class="nt-tab nt-active" data-nttool="emi" role="tab" aria-selected="true">EMI</button>
+  <button class="nt-tab" data-nttool="cur" role="tab" aria-selected="false">Currency</button>
+  <button class="nt-tab" data-nttool="split" role="tab" aria-selected="false">Bill split</button>
+  <button class="nt-tab" data-nttool="age" role="tab" aria-selected="false">Age</button>
+  <button class="nt-tab" data-nttool="unit" role="tab" aria-selected="false">Units</button>
+  <button class="nt-tab" data-nttool="ac" role="tab" aria-selected="false">AC size</button>
 </nav>
 
 <main class="nt-main">
 
-  <section class="nt-card nt-tool nt-show" id="nt-emi">
-    <h2>EMI calculator</h2>
-    <div class="nt-row3">
-      <label>Loan amount ₹<input id="nt-emi-p" type="number" min="0" value="100000"></label>
-      <label>Interest % / year<input id="nt-emi-r" type="number" min="0" step="0.1" value="10.5"></label>
-      <label>Tenure (months)<input id="nt-emi-n" type="number" min="1" value="24"></label>
+  <section class="nt-card nt-tool nt-show" id="nt-emi" role="tabpanel">
+    <div class="nt-slip" id="nt-slip">
+      <p class="nt-kick">Monthly EMI</p>
+      <strong class="nt-hero" id="nt-emi-emi">—</strong>
+      <div class="nt-up">
+        <span>Pay today (downpayment)</span>
+        <strong id="nt-emi-up">—</strong>
+        <em>SC + DBD + PC + CC</em>
+      </div>
+      <div class="nt-mixwrap"><div class="nt-mix nt-mixp" id="nt-emi-mixp"></div><div class="nt-mix nt-mixi" id="nt-emi-mixi"></div></div>
+      <div class="nt-legend">
+        <span><i class="nt-key nt-keyp"></i>principal</span>
+        <span><i class="nt-key nt-keyi"></i>interest</span>
+      </div>
+      <div class="nt-out3">
+        <div class="nt-out"><span>Total interest</span><strong id="nt-emi-int">—</strong></div>
+        <div class="nt-out"><span>Total payment</span><strong id="nt-emi-tot">—</strong></div>
+        <div class="nt-out"><span>Loan incl. insurance</span><strong id="nt-emi-loan">—</strong></div>
+      </div>
+      <button class="nt-btn" id="nt-emi-pdf" type="button">Save as PDF</button>
     </div>
-    <div class="nt-row3">
-      <label>Service charge ₹<input id="nt-emi-sc" type="number" min="0" value="0"></label>
-      <label>DBD ₹<input id="nt-emi-dbd" type="number" min="0" value="0"></label>
-      <label>Processing charge ₹<input id="nt-emi-pc" type="number" min="0" value="0"></label>
-      <label>Card charge ₹<input id="nt-emi-cc" type="number" min="0" value="0"></label>
-      <label>Insurance ₹ (in EMI)<input id="nt-emi-ins" type="number" min="0" value="0"></label>
+
+    <h2 class="nt-h2">The loan</h2>
+    <div class="nt-grid">
+      <label class="nt-f nt-wide"><span class="nt-fl">Loan amount</span><span class="nt-in"><i>₹</i><input id="nt-emi-p" class="nt-money" type="number" inputmode="decimal" min="0" value="100000"></span><small class="nt-hint"></small></label>
+      <label class="nt-f"><span class="nt-fl">Interest % / year</span><span class="nt-in"><input id="nt-emi-r" type="number" inputmode="decimal" min="0" step="0.1" value="10.5"><i>%</i></span></label>
+      <label class="nt-f"><span class="nt-fl">Tenure (months)</span><span class="nt-in"><input id="nt-emi-n" type="number" inputmode="numeric" min="1" value="24"></span></label>
+    </div>
+    <div class="nt-chips" id="nt-chips" aria-label="Quick tenure">
+      <button type="button" data-n="6">6</button><button type="button" data-n="12">12</button><button type="button" data-n="18">18</button><button type="button" data-n="24">24</button><button type="button" data-n="36">36</button>
+      <span>months</span>
+    </div>
+
+    <h2 class="nt-h2">Charges and insurance</h2>
+    <div class="nt-grid">
+      <label class="nt-f"><span class="nt-fl">Service charge</span><span class="nt-in"><i>₹</i><input id="nt-emi-sc" class="nt-money" type="number" inputmode="decimal" min="0" value="0"></span></label>
+      <label class="nt-f"><span class="nt-fl">DBD</span><span class="nt-in"><i>₹</i><input id="nt-emi-dbd" class="nt-money" type="number" inputmode="decimal" min="0" value="0"></span></label>
+      <label class="nt-f"><span class="nt-fl">Processing charge</span><span class="nt-in"><i>₹</i><input id="nt-emi-pc" class="nt-money" type="number" inputmode="decimal" min="0" value="0"></span></label>
+      <label class="nt-f"><span class="nt-fl">Card charge</span><span class="nt-in"><i>₹</i><input id="nt-emi-cc" class="nt-money" type="number" inputmode="decimal" min="0" value="0"></span></label>
+      <label class="nt-f nt-wide"><span class="nt-fl">Insurance (in EMI)</span><span class="nt-in"><i>₹</i><input id="nt-emi-ins" class="nt-money" type="number" inputmode="decimal" min="0" value="0"></span></label>
     </div>
     <p class="nt-note">SC, DBD, processing and card charges add to the downpayment. Insurance is financed: added to the loan, so it spreads across the EMI.</p>
-    <div class="nt-out3">
-      <div class="nt-out"><span>Monthly EMI</span><strong id="nt-emi-emi">—</strong></div>
-      <div class="nt-out"><span>Total interest</span><strong id="nt-emi-int">—</strong></div>
-      <div class="nt-out"><span>Total payment</span><strong id="nt-emi-tot">—</strong></div>
-    </div>
-    <div class="nt-out3 nt-out3b">
-      <div class="nt-out"><span>Downpayment (SC+DBD+PC+CC)</span><strong id="nt-emi-up">—</strong></div>
-      <div class="nt-out"><span>Loan incl. insurance</span><strong id="nt-emi-loan">—</strong></div>
-    </div>
-    <button class="nt-btn" id="nt-emi-pdf" type="button">Save as PDF</button>
-    <div class="nt-mixwrap"><div class="nt-mix nt-mixp" id="nt-emi-mixp"></div><div class="nt-mix nt-mixi" id="nt-emi-mixi"></div></div>
-    <div class="nt-legend">
-      <span><i class="nt-key nt-keyp"></i>principal</span>
-      <span><i class="nt-key nt-keyi"></i>interest</span>
-    </div>
+
     <h3 class="nt-h3">Year-wise amortization</h3>
     <div class="nt-tablewrap"><table class="nt-table" id="nt-emi-table"></table></div>
   </section>
 
-  <section class="nt-card nt-tool" id="nt-cur">
-    <h2>Currency converter</h2>
+  <section class="nt-card nt-tool" id="nt-cur" role="tabpanel">
+    <h2 class="nt-h2 nt-h2top">Currency converter</h2>
     <p class="nt-note" id="nt-cur-note">loading latest INR rates from keraladaily…</p>
-    <div class="nt-row3">
+    <div class="nt-row3 nt-grid">
       <label>Amount<input id="nt-cur-amt" type="number" min="0" step="0.01" value="1000"></label>
       <label>From<select id="nt-cur-from"></select></label>
       <label>To<select id="nt-cur-to"></select></label>
@@ -76,9 +91,9 @@
     <div class="nt-rate" id="nt-cur-rate"></div>
   </section>
 
-  <section class="nt-card nt-tool" id="nt-split">
-    <h2>Bill splitter</h2>
-    <div class="nt-row3">
+  <section class="nt-card nt-tool" id="nt-split" role="tabpanel">
+    <h2 class="nt-h2 nt-h2top">Bill splitter</h2>
+    <div class="nt-row3 nt-grid">
       <label>Bill amount ₹<input id="nt-sp-amt" type="number" min="0" step="0.01" value="1200"></label>
       <label>Tip %<input id="nt-sp-tip" type="number" min="0" step="1" value="5"></label>
       <label>People<input id="nt-sp-n" type="number" min="1" step="1" value="4"></label>
@@ -90,9 +105,9 @@
     </div>
   </section>
 
-  <section class="nt-card nt-tool" id="nt-age">
-    <h2>Age calculator</h2>
-    <div class="nt-row3">
+  <section class="nt-card nt-tool" id="nt-age" role="tabpanel">
+    <h2 class="nt-h2 nt-h2top">Age calculator</h2>
+    <div class="nt-row3 nt-grid">
       <label>Date of birth<input id="nt-age-dob" type="date" value="2002-03-12"></label>
     </div>
     <div class="nt-out3">
@@ -103,9 +118,9 @@
     <p class="nt-note" id="nt-age-next"></p>
   </section>
 
-  <section class="nt-card nt-tool" id="nt-unit">
-    <h2>Unit converter</h2>
-    <div class="nt-row3">
+  <section class="nt-card nt-tool" id="nt-unit" role="tabpanel">
+    <h2 class="nt-h2 nt-h2top">Unit converter</h2>
+    <div class="nt-row3 nt-grid">
       <label>Type<select id="nt-un-cat">
         <option value="length">Length</option>
         <option value="weight">Weight</option>
@@ -114,15 +129,15 @@
       <label>From<select id="nt-un-from"></select></label>
       <label>To<select id="nt-un-to"></select></label>
     </div>
-    <div class="nt-row3">
+    <div class="nt-row3 nt-grid">
       <label>Value<input id="nt-un-val" type="number" step="any" value="1"></label>
     </div>
     <div class="nt-big" id="nt-un-out">—</div>
   </section>
 
-  <section class="nt-card nt-tool" id="nt-ac">
-    <h2>Room size &amp; AC fit</h2>
-    <div class="nt-row3">
+  <section class="nt-card nt-tool" id="nt-ac" role="tabpanel">
+    <h2 class="nt-h2 nt-h2top">Room size &amp; AC fit</h2>
+    <div class="nt-row3 nt-grid">
       <label>Length<input id="nt-ac-l" type="number" min="0" step="any" value="12"></label>
       <label>Width<input id="nt-ac-w" type="number" min="0" step="any" value="10"></label>
       <label>Measured in<select id="nt-ac-unit">
@@ -140,11 +155,17 @@
 
 </main>
 
+<div class="nt-bar" id="nt-bar" aria-hidden="true" hidden>
+  <div><span>EMI</span><strong id="nt-bar-emi">—</strong></div>
+  <div><span>Pay today</span><strong id="nt-bar-up">—</strong></div>
+  <button type="button" id="nt-bar-pdf" tabindex="-1">PDF</button>
+</div>
+
 <footer class="nt-foot">
-  <img class="nt-logo nt-logosm" src="logo.svg?v=2" alt="">
+  <img class="nt-logo nt-logosm" src="logo.svg?v=3" width="30" height="30" alt="">
   <p>Multi Calculator &middot; currency data from <a href="https://keralafortune.denelli.in/">keraladaily</a> &middot; &copy; 2026 denelli &middot; copyright strictly prohibited</p>
 </footer>
 
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8" defer></script>
 </body>
 </html>
