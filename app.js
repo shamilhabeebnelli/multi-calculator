@@ -8,14 +8,52 @@
   }
 
   /* ---------- tabs ---------- */
-  document.querySelectorAll("#nt-nav .nt-tab").forEach(function (tab) {
-    tab.addEventListener("click", function () {
-      document.querySelectorAll("#nt-nav .nt-tab").forEach(function (t) { t.classList.toggle("nt-active", t === tab); });
-      document.querySelectorAll(".nt-tool").forEach(function (s) {
-        s.classList.toggle("nt-show", s.id === "nt-" + tab.getAttribute("data-nttool"));
-      });
+  var TABS = document.querySelectorAll("#nt-nav .nt-tab");
+  function showTool(name, pushHash) {
+    var found = false;
+    TABS.forEach(function (t) {
+      var on = t.getAttribute("data-nttool") === name;
+      if (on) found = true;
     });
+    if (!found) return;
+    TABS.forEach(function (t) {
+      var on = t.getAttribute("data-nttool") === name;
+      t.classList.toggle("nt-active", on);
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      if (on && t.scrollIntoView) { try { t.scrollIntoView({ inline: "center", block: "nearest" }); } catch (e) {} }
+    });
+    document.querySelectorAll(".nt-tool").forEach(function (s) {
+      s.classList.toggle("nt-show", s.id === "nt-" + name);
+    });
+    if (pushHash && window.history && history.replaceState) { try { history.replaceState(null, "", "#" + name); } catch (e) {} }
+    barUpdate();
+  }
+  TABS.forEach(function (tab) {
+    tab.addEventListener("click", function () { showTool(tab.getAttribute("data-nttool"), true); });
   });
+
+  /* ---------- animated numbers (final text is always exact) ---------- */
+  var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var timers = {};
+  function numOf(s) { var m = /[\d,]+(?:\.\d+)?/.exec(s || ""); return m ? parseFloat(m[0].replace(/,/g, "")) : NaN; }
+  function put(id, text) {
+    var el = $(id);
+    if (!el) return;
+    if (id === "nt-emi-emi") put("nt-bar-emi", text);
+    if (id === "nt-emi-up") put("nt-bar-up", text);
+    if (timers[id]) { cancelAnimationFrame(timers[id].raf); clearTimeout(timers[id].t); }
+    var from = numOf(el.textContent), to = numOf(text);
+    if (REDUCED || isNaN(from) || isNaN(to) || from === to || !window.requestAnimationFrame) { el.textContent = text; return; }
+    var prefix = text.charAt(0) === "\u20b9" ? "\u20b9" : "";
+    var t0 = null, dur = 380;
+    function step(ts) {
+      if (t0 === null) t0 = ts;
+      var k = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = k >= 1 ? text : prefix + fmt(Math.round(from + (to - from) * e));
+      if (k < 1) timers[id].raf = requestAnimationFrame(step);
+    }
+    timers[id] = { raf: requestAnimationFrame(step), t: setTimeout(function () { el.textContent = text; }, dur + 120) };
+  }
 
   /* ---------- EMI ---------- */
   function emiInputs() {
@@ -58,18 +96,20 @@
   function emiCalc() {
     var inp = emiInputs();
     if (inp.P <= 0 || inp.n <= 0) {
-      $("nt-emi-emi").textContent = "—"; $("nt-emi-int").textContent = "—";
-      $("nt-emi-tot").textContent = "—"; $("nt-emi-table").innerHTML = "";
-      $("nt-emi-up").textContent = "—"; $("nt-emi-loan").textContent = "—";
+      put("nt-emi-emi", "—"); put("nt-emi-int", "—");
+      put("nt-emi-tot", "—"); $("nt-emi-table").innerHTML = "";
+      put("nt-emi-up", "—"); put("nt-emi-loan", "—");
       $("nt-emi-mixp").style.width = "0"; $("nt-emi-mixi").style.width = "0";
+      barSync();
       return;
     }
     var c = emiCompute(inp.P, inp.annual, inp.n);
-    $("nt-emi-emi").textContent = "₹" + fmt(Math.round(c.emi));
-    $("nt-emi-int").textContent = "₹" + fmt(Math.round(c.interest));
-    $("nt-emi-tot").textContent = "₹" + fmt(Math.round(c.total));
-    $("nt-emi-up").textContent = "₹" + fmt(Math.round(inp.upfront));
-    $("nt-emi-loan").textContent = "₹" + fmt(Math.round(inp.P));
+    put("nt-emi-emi", "₹" + fmt(Math.round(c.emi)));
+    put("nt-emi-int", "₹" + fmt(Math.round(c.interest)));
+    put("nt-emi-tot", "₹" + fmt(Math.round(c.total)));
+    put("nt-emi-up", "₹" + fmt(Math.round(inp.upfront)));
+    put("nt-emi-loan", "₹" + fmt(Math.round(inp.P)));
+    barSync();
     var pp = c.total > 0 ? (inp.P / c.total) * 100 : 0;
     $("nt-emi-mixp").style.width = pp + "%";
     $("nt-emi-mixi").style.width = (100 - pp) + "%";
@@ -85,6 +125,50 @@
   ["nt-emi-p", "nt-emi-r", "nt-emi-n", "nt-emi-sc", "nt-emi-dbd", "nt-emi-pc", "nt-emi-cc", "nt-emi-ins"].forEach(function (id) {
     $(id).addEventListener("input", emiCalc);
   });
+
+
+  /* ---------- EMI helpers: amount hints, tenure chips, sticky bar ---------- */
+  function hintFor(inp) {
+    var v = parseFloat(inp.value);
+    var h = inp.closest("label") && inp.closest("label").querySelector(".nt-hint");
+    if (h) h.textContent = v > 0 ? "\u20b9" + fmt(v) : "";
+  }
+  document.querySelectorAll("input.nt-money").forEach(function (inp) {
+    inp.addEventListener("input", function () { hintFor(inp); });
+    inp.addEventListener("focus", function () { try { inp.select(); } catch (e) {} });
+    hintFor(inp);
+  });
+  ["nt-emi-r", "nt-emi-n"].forEach(function (id) {
+    $(id).addEventListener("focus", function () { try { $(id).select(); } catch (e) {} });
+  });
+  function chipSync() {
+    var n = $("nt-emi-n").value;
+    document.querySelectorAll("#nt-chips button").forEach(function (b) { b.classList.toggle("nt-on", b.getAttribute("data-n") === n); });
+  }
+  document.querySelectorAll("#nt-chips button").forEach(function (b) {
+    b.addEventListener("click", function () { $("nt-emi-n").value = b.getAttribute("data-n"); emiCalc(); chipSync(); });
+  });
+  $("nt-emi-n").addEventListener("input", chipSync);
+  chipSync();
+
+  var barOn = false;
+  function barSync() {}
+  function barUpdate() {
+    var bar = $("nt-bar");
+    var emiShown = $("nt-emi").classList.contains("nt-show");
+    var show = emiShown && barOn;
+    if (show) { bar.hidden = false; bar.removeAttribute("aria-hidden"); requestAnimationFrame(function () { bar.classList.add("nt-barshow"); }); }
+    else { bar.classList.remove("nt-barshow"); bar.setAttribute("aria-hidden", "true"); setTimeout(function () { if (!bar.classList.contains("nt-barshow")) bar.hidden = true; }, 320); }
+    $("nt-bar-pdf").tabIndex = show ? 0 : -1;
+  }
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(function (es) {
+      var e = es[es.length - 1];
+      barOn = !e.isIntersecting && e.boundingClientRect.top < 0;
+      barUpdate();
+    }).observe($("nt-slip"));
+  }
+  $("nt-bar-pdf").addEventListener("click", function () { emiPdf(); });
 
   /* ---------- EMI PDF ---------- */
   function pdfDoc(ops) {
@@ -366,9 +450,11 @@
   /* ---------- init ---------- */
   emiCalc();
   acCalc();
-  loadRates();
+  if (window.requestIdleCallback) { requestIdleCallback(loadRates, { timeout: 1500 }); } else { setTimeout(loadRates, 300); }
   splitCalc();
   ageCalc();
   fillUnitSelects();
   unitCalc();
+  if (location.hash.length > 1) { showTool(location.hash.slice(1), false); }
+  window.addEventListener("hashchange", function () { showTool(location.hash.slice(1), false); });
 })();
